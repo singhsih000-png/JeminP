@@ -1,0 +1,2500 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <!-- Viewport & Responsive Metadata -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jemin — Portal & Workspace</title>
+
+    <!-- Inter Font & Tailwind CSS CDN -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Custom Glassmorphism & Scrollbar Styling -->
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #09090b;
+            color: #f4f4f5;
+            overflow-x: hidden;
+        }
+        .glass-card {
+            background: rgba(24, 24, 27, 0.72);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(63, 63, 70, 0.55);
+            box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65);
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(9, 9, 11, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(82, 82, 91, 0.75);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(113, 113, 122, 0.9);
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-zinc-950 text-zinc-100 antialiased selection:bg-amber-400/30 selection:text-amber-200">
+    <!-- Ambient Background Glow -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div class="absolute -top-32 -left-24 w-96 h-96 rounded-full bg-amber-500/10 blur-3xl"></div>
+        <div class="absolute top-1/3 -right-24 w-96 h-96 rounded-full bg-sky-500/10 blur-3xl"></div>
+    </div>
+
+    <!-- Root Application Shell -->
+    <div id="jemin-root" class="relative z-10 min-h-screen flex flex-col">
+        <!-- Main Portal Container -->
+        <div id="portal-main-container" class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-6">
+            <!-- Top Navigation & Utility Header -->
+            <header class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                    <!-- Brand Identity + Active Session Pill + Primary Nav Tabs -->
+                    <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-300 via-amber-400 to-orange-500 text-zinc-950 font-extrabold flex items-center justify-center text-lg shadow-md">
+                                J
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h1 class="text-xl font-extrabold tracking-tight text-white">Jemin</h1>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">
+                                        v3.5
+                                    </span>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-1.5 text-xs text-zinc-400">
+                                    <span id="active-user-name" class="font-semibold text-zinc-200">Member</span>
+                                    <span>•</span>
+                                    <span id="active-user-role" class="text-zinc-200">Member</span>
+                                    <span>•</span>
+                                    <span id="active-user-title" class="text-sky-300">Title: Member</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Primary Navigation Tabs -->
+                        <nav aria-label="Primary Portal Navigation" class="flex flex-wrap items-center gap-1 bg-zinc-950/80 border border-zinc-800/90 p-1 rounded-xl">
+                            <button type="button" data-tab="home" onclick="JeminApp.switchTab('home')" class="nav-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-400 text-zinc-950 transition">
+                                Home
+                            </button>
+                            <button type="button" data-tab="chat" onclick="JeminApp.switchTab('chat')" class="nav-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-zinc-300 hover:text-white hover:bg-zinc-800/80 transition">
+                                Chat
+                            </button>
+                            <button type="button" data-tab="ai" onclick="JeminApp.switchTab('ai')" class="nav-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-zinc-300 hover:text-white hover:bg-zinc-800/80 transition">
+                                Jemin AI
+                            </button>
+                            <button type="button" data-tab="games" onclick="JeminApp.switchTab('games')" class="nav-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-zinc-300 hover:text-white hover:bg-zinc-800/80 transition">
+                                Game Links
+                            </button>
+                        </nav>
+                    </div>
+
+                    <!-- Top-Right Instant Search + SoundFX + Tab Cloak + Memory Status + Owner Sign In / Sign Out -->
+                    <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-start lg:justify-end">
+                        <div class="relative flex-1 sm:flex-initial sm:w-64">
+                            <input
+                                id="top-search-input"
+                                type="text"
+                                placeholder="Search links, chat, AI memory..."
+                                aria-label="Search portal"
+                                oninput="JeminSearch.handleInput(this.value)"
+                                onkeydown="if(event.key==='Enter'){JeminSearch.run(this.value);}"
+                                class="w-full bg-zinc-950/90 border border-zinc-800 focus:border-amber-400/60 rounded-xl pl-3.5 pr-14 py-2 text-xs sm:text-sm text-zinc-100 placeholder-zinc-500 outline-none transition"
+                            >
+                            <div class="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                                <button
+                                    type="button"
+                                    onclick="JeminApp.clearSearch()"
+                                    title="Clear search"
+                                    class="text-[11px] px-1.5 py-0.5 rounded text-zinc-400 hover:text-zinc-200 transition"
+                                >
+                                    ×
+                                </button>
+                                <button
+                                    type="button"
+                                    onclick="JeminSearch.run(document.getElementById('top-search-input').value)"
+                                    class="text-xs px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition"
+                                >
+                                    Go
+                                </button>
+                            </div>
+                        </div>
+
+                        <button
+                            id="sound-toggle-btn"
+                            type="button"
+                            onclick="JeminApp.toggleMute()"
+                            class="px-3 py-2 rounded-xl border border-zinc-800 bg-zinc-900 hover:bg-zinc-800 text-xs font-medium text-zinc-200 transition flex items-center gap-1.5"
+                            title="Toggle Web Audio SoundFX"
+                        >
+                            <span id="sound-toggle-icon">🔊</span>
+                            <span id="sound-toggle-label">SFX On</span>
+                        </button>
+
+                        <button
+                            id="cloak-toggle-btn"
+                            type="button"
+                            onclick="JeminApp.toggleCloak()"
+                            class="px-3 py-2 rounded-xl border border-zinc-800 bg-zinc-900 hover:bg-zinc-800 text-xs font-medium text-zinc-200 transition flex items-center gap-1.5"
+                            title="Toggle Google Drive Tab Cloak"
+                        >
+                            <span>🕶️</span>
+                            <span id="cloak-toggle-label">Cloak: Off</span>
+                        </button>
+
+                        <span
+                            id="memory-status-badge"
+                            class="px-2.5 py-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-[11px] font-medium text-emerald-300 flex items-center gap-1.5"
+                            title="All portal data is automatically saved in browser localStorage"
+                        >
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                            <span>Memory On</span>
+                        </span>
+
+                        <button
+                            id="sign-out-btn"
+                            type="button"
+                            onclick="JeminApp.toggleAuthSession()"
+                            class="px-3 py-2 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-xs font-medium text-amber-200 transition"
+                        >
+                            Owner Sign In
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Live Search Results Dropdown Panel -->
+                <div id="search-results-panel" class="hidden border-t border-zinc-800/80 pt-3 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-amber-300">Search Results</span>
+                        <button type="button" onclick="JeminApp.clearSearch()" class="text-xs text-zinc-400 hover:text-zinc-200">
+                            Close
+                        </button>
+                    </div>
+                    <div id="search-results-list" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+                </div>
+            </header>
+
+            <!-- Main Content Container -->
+            <main id="portal-views" class="space-y-6">
+                <!-- VIEW 1: HOME -->
+                <section id="view-home" class="tab-view space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Left Column: Live Chat Widget -->
+                        <div class="lg:col-span-4 glass-card rounded-2xl p-5 flex flex-col h-[500px]">
+                            <div class="flex items-center justify-between border-b border-zinc-800/80 pb-3 mb-3">
+                                <div>
+                                    <h2 class="text-sm font-bold text-white">Live Room Chat</h2>
+                                    <p class="text-[11px] text-zinc-400">Synced with Room Chat & persisted in memory</p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onclick="JeminApp.switchTab('chat')"
+                                    class="text-xs text-amber-300 hover:text-amber-200 font-medium"
+                                >
+                                    Expand →
+                                </button>
+                            </div>
+
+                            <div id="home-chat-messages" class="flex-1 overflow-y-auto space-y-2.5 pr-1"></div>
+
+                            <div class="pt-3 mt-3 border-t border-zinc-800/80 flex gap-2">
+                                <input
+                                    id="home-chat-input"
+                                    type="text"
+                                    placeholder="Message live chat..."
+                                    aria-label="Message live chat"
+                                    onkeydown="if(event.key==='Enter'){JeminApp.submitChatFrom('home-chat-input');}"
+                                    class="flex-1 bg-zinc-950/90 border border-zinc-800 focus:border-amber-400/60 rounded-xl px-3 py-2 text-xs text-zinc-100 placeholder-zinc-500 outline-none transition"
+                                >
+                                <button
+                                    type="button"
+                                    onclick="JeminApp.submitChatFrom('home-chat-input')"
+                                    class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-semibold transition"
+                                >
+                                    Send
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Portal Cards + Quick Game Links Strip -->
+                        <div class="lg:col-span-8 space-y-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <!-- Custom Game Links Card -->
+                                <div class="glass-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
+                                    <div class="space-y-2">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">Game & Link Stage</span>
+                                            <span id="home-link-count" class="text-xs text-zinc-400">0 links</span>
+                                        </div>
+                                        <h3 class="text-lg font-bold text-white">Custom Game Links</h3>
+                                        <p class="text-xs text-zinc-400 leading-relaxed">
+                                            Save custom links, pin favorites, track launches, and open them directly in a new browser tab or inside the optional stage viewer.
+                                        </p>
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <button
+                                            type="button"
+                                            onclick="JeminApp.switchTab('games')"
+                                            class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-semibold transition"
+                                        >
+                                            Manage Links
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onclick="JeminApp.openLastLaunchedLink()"
+                                            class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium transition"
+                                        >
+                                            New Tab Last
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Jemin AI + Persistent Memory Card -->
+                                <div class="glass-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
+                                    <div class="space-y-2">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">Assistant & Recall</span>
+                                            <span id="home-ai-memory-count" class="text-xs text-zinc-400">0 memories</span>
+                                        </div>
+                                        <h3 class="text-lg font-bold text-white">Jemin AI & Memory</h3>
+                                        <p class="text-xs text-zinc-400 leading-relaxed">
+                                            Ask Jemin AI questions, save persistent memory notes across reloads, and keep full conversation history in browser storage.
+                                        </p>
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <button
+                                            type="button"
+                                            onclick="JeminApp.switchTab('ai')"
+                                            class="px-3.5 py-2 rounded-xl bg-sky-400 hover:bg-sky-300 text-zinc-950 text-xs font-semibold transition"
+                                        >
+                                            Open Jemin AI
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onclick="JeminApp.switchTab('chat')"
+                                            class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium transition"
+                                        >
+                                            Full Room Chat
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Quick Game Links Strip -->
+                            <div class="glass-card rounded-2xl p-5 space-y-3">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <h3 class="text-sm font-bold text-white">Pinned & Saved Game Links</h3>
+                                        <p class="text-xs text-zinc-400">Launch saved links directly into a new tab or the embedded portal stage.</p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onclick="JeminApp.switchTab('games')"
+                                        class="text-xs text-amber-300 hover:text-amber-200 font-medium"
+                                    >
+                                        Manage All Links →
+                                    </button>
+                                </div>
+                                <div id="home-quick-links" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom of Home Page: Owner Powers, Moderation & Memory Vault -->
+                    <section id="owner-mod-drawer" class="glass-card rounded-2xl border border-amber-400/25 p-5 sm:p-6 space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 pb-4">
+                            <div class="space-y-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/40">
+                                        EXCLUSIVE OWNER: SaturoSukuna1134
+                                    </span>
+                                    <span id="mod-permission-badge" class="text-xs text-zinc-400">Standard Member Session</span>
+                                </div>
+                                <h2 class="text-lg font-bold text-white">Owner Powers, Moderation & Memory Vault</h2>
+                                <p class="text-xs text-zinc-400">
+                                    Exclusive owner authority for <span class="text-amber-300 font-semibold">SaturoSukuna1134</span> to equip titles, assign roles (<span class="text-zinc-200">Admin, Mod, Dev, Coder, Member</span>), ban/unban users, delete messages, and configure chat filtering.
+                                </p>
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                <button
+                                    id="owner-console-auth-btn"
+                                    type="button"
+                                    onclick="JeminApp.toggleAuthSession()"
+                                    class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-semibold transition"
+                                >
+                                    Owner Sign In
+                                </button>
+                                <button
+                                    id="owner-drawer-toggle-btn"
+                                    type="button"
+                                    onclick="JeminApp.toggleOwnerDrawer()"
+                                    class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-medium text-zinc-200 transition"
+                                >
+                                    Collapse Console
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Locked Notice for Non-Owner Sessions -->
+                        <div id="owner-locked-notice" class="rounded-xl border border-zinc-800 bg-zinc-950/80 p-4 flex flex-wrap items-center justify-between gap-3">
+                            <div class="space-y-0.5">
+                                <div class="text-xs font-semibold text-zinc-200">Owner Console Locked</div>
+                                <p class="text-[11px] text-zinc-400">
+                                    Sign in with the Owner account to unlock moderation, role assignment, and title controls.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onclick="JeminApp.openLoginModal()"
+                                class="px-3.5 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/40 text-amber-200 text-xs font-semibold transition"
+                            >
+                                Owner Sign In
+                            </button>
+                        </div>
+
+                        <div id="owner-drawer-body" class="space-y-6">
+                            <!-- Row 1: Title Customization + Role Assignment + Ban/Unban & Filter -->
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <!-- Title Manager -->
+                                <div class="bg-zinc-950/75 border border-zinc-800/90 rounded-xl p-4 space-y-3">
+                                    <div class="text-xs font-semibold uppercase tracking-wider text-amber-300">Title Customization</div>
+                                    <select
+                                        id="preset-title-select"
+                                        aria-label="Select equipped title"
+                                        onchange="JeminApp.equipPresetTitle(this.value)"
+                                        class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-zinc-100 outline-none"
+                                    ></select>
+                                    <div class="flex gap-2">
+                                        <input
+                                            id="custom-title-input"
+                                            type="text"
+                                            placeholder="Create custom title..."
+                                            onkeydown="if(event.key==='Enter'){JeminApp.addCustomTitle();}"
+                                            class="flex-1 bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-100 placeholder-zinc-500 outline-none"
+                                        >
+                                        <button
+                                            type="button"
+                                            onclick="JeminApp.addCustomTitle()"
+                                            class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-semibold transition"
+                                        >
+                                            Equip
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Role Assignment -->
+                                <div class="bg-zinc-950/75 border border-zinc-800/90 rounded-xl p-4 space-y-3">
+                                    <div class="text-xs font-semibold uppercase tracking-wider text-sky-300">Role Assignment</div>
+                                    <div class="flex gap-2">
+                                        <input
+                                            id="role-target-input"
+                                            type="text"
+                                            placeholder="Username (e.g. dum dum)"
+                                            class="flex-1 bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-100 placeholder-zinc-500 outline-none"
+                                        >
+                                        <select
+                                            id="role-select-input"
+                                            aria-label="Select role to assign"
+                                            class="bg-zinc-900 border border-zinc-800 rounded-xl px-2.5 py-2 text-xs text-zinc-100 outline-none"
+                                        >
+                                            <option value="Admin">Admin</option>
+                                            <option value="Mod">Mod</option>
+                                            <option value="Dev">Dev</option>
+                                            <option value="Coder">Coder</option>
+                                            <option value="Member" selected>Member</option>
+                                        </select>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onclick="JeminApp.assignRole()"
+                                        class="w-full px-3 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 text-sky-200 text-xs font-semibold transition"
+                                    >
+                                        Assign Role
+                                    </button>
+                                    <div id="assigned-roles-list" class="flex flex-wrap gap-1.5 pt-1"></div>
+                                </div>
+
+                                <!-- Ban / Unban + Chat Filter -->
+                                <div class="bg-zinc-950/75 border border-zinc-800/90 rounded-xl p-4 space-y-3">
+                                    <div class="text-xs font-semibold uppercase tracking-wider text-rose-300">Ban / Unban & Chat Filter</div>
+                                    <div class="flex gap-2">
+                                        <input
+                                            id="ban-target-input"
+                                            type="text"
+                                            placeholder="Username (e.g. dum dum)"
+                                            class="flex-1 bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-100 placeholder-zinc-500 outline-none"
+                                        >
+                                        <input
+                                            id="ban-reason-input"
+                                            type="text"
+                                            placeholder="Reason (optional)"
+                                            class="w-28 bg-zinc-900 border border-zinc-800 rounded-xl px-2.5 py-2 text-xs text-zinc-100 placeholder-zinc-500 outline-none"
+                                        >
+                                        <button
+                                            type="button"
+                                            onclick="JeminApp.banUser()"
+                                            class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-rose-200 text-xs font-semibold transition"
+                                        >
+                                            Ban
+                                        </button>
+                                    </div>
+                                    <div class="flex items-center justify-between gap-2">
+                                        <label for="chat-filter-select" class="text-xs text-zinc-400">Chat Filter:</label>
+                                        <select
+                                            id="chat-filter-select"
+                                            onchange="JeminApp.setFilterMode(this.value)"
+                                            class="bg-zinc-900 border border-zinc-800 rounded-xl px-2.5 py-1.5 text-xs text-zinc-100 outline-none"
+                                        >
+                                            <option value="censor">Censor Mean & Cussing</option>
+                                            <option value="block">Block Mean & Cussing</option>
+                                            <option value="off">Filter Off</option>
+                                        </select>
+                                    </div>
+                                    <div id="banned-users-list" class="flex flex-wrap gap-1.5"></div>
+                                </div>
+                            </div>
+
+                            <!-- Row 2: Browser Memory Vault + Moderation Log -->
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                                <div class="bg-zinc-950/75 border border-emerald-500/25 rounded-xl p-4 space-y-3">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <div>
+                                            <div class="text-xs font-semibold uppercase tracking-wider text-emerald-300">Persistent Memory Inspector</div>
+                                            <p class="text-[11px] text-zinc-400">
+                                                Persists chats, AI notes, links, stage state, roles, bans, cloak & SFX across reloads.
+                                            </p>
+                                        </div>
+                                        <span id="memory-size-label" class="text-[11px] font-mono text-emerald-300 shrink-0">0.0 KB</span>
+                                    </div>
+
+                                    <div class="flex flex-wrap gap-2">
+                                        <button
+                                            type="button"
+                                            onclick="JeminApp.forceSaveAllMemory()"
+                                            class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-emerald-200 text-xs font-semibold transition"
+                                        >
+                                            Save Snapshot
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onclick="JeminApp.exportMemoryBackup()"
+                                            class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium transition"
+                                        >
+                                            Copy JSON Backup
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onclick="JeminApp.resetPortalMemoryKeepOwner()"
+                                            class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/30 text-amber-200 text-xs font-medium transition"
+                                        >
+                                            Reset Memory (Keep Owner)
+                                        </button>
+                                    </div>
+
+                                    <div id="memory-breakdown-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
+                                </div>
+
+                                <div class="bg-zinc-950/75 border border-zinc-800/90 rounded-xl p-4 space-y-2.5">
+                                    <div class="flex items-center justify-between">
+                                        <div class="text-xs font-semibold uppercase tracking-wider text-zinc-300">Moderation Log</div>
+                                        <button
+                                            type="button"
+                                            onclick="JeminApp.clearModLogs()"
+                                            class="text-[11px] text-zinc-400 hover:text-zinc-200 transition"
+                                        >
+                                            Clear Log
+                                        </button>
+                                    </div>
+                                    <div id="mod-log-list" class="max-h-40 overflow-y-auto space-y-1.5 text-xs pr-1"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </section>
+
+                <!-- VIEW 2: FULL ROOM CHAT -->
+                <section id="view-chat" class="tab-view hidden">
+                    <div class="glass-card rounded-2xl p-5 sm:p-6 flex flex-col h-[580px]">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/80 pb-3 mb-4">
+                            <div>
+                                <h2 class="text-lg font-bold text-white">Jemin Room Chat</h2>
+                                <p class="text-xs text-zinc-400">Full message history with per-message deletion, profanity/mean-behavior filtering, and localStorage persistence.</p>
+                            </div>
+                            <button
+                                type="button"
+                                onclick="JeminApp.clearChatMessages()"
+                                class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-rose-200 text-xs font-medium transition"
+                            >
+                                Clear Chat
+                            </button>
+                        </div>
+
+                        <div id="room-chat-messages" class="flex-1 overflow-y-auto space-y-2.5 pr-1"></div>
+
+                        <div class="pt-3 mt-3 border-t border-zinc-800/80 flex gap-2">
+                            <input
+                                id="room-chat-input"
+                                type="text"
+                                placeholder="Type a message in Room Chat..."
+                                aria-label="Type a message in Room Chat"
+                                onkeydown="if(event.key==='Enter'){JeminApp.submitChatFrom('room-chat-input');}"
+                                class="flex-1 bg-zinc-950/90 border border-zinc-800 focus:border-amber-400/60 rounded-xl px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition"
+                            >
+                            <button
+                                type="button"
+                                onclick="JeminApp.submitChatFrom('room-chat-input')"
+                                class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-sm font-semibold transition"
+                            >
+                                Send
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 3: JEMIN AI + PERSISTENT MEMORY NOTES -->
+                <section id="view-ai" class="tab-view hidden">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- AI Chat Feed -->
+                        <div class="lg:col-span-8 glass-card rounded-2xl p-5 sm:p-6 flex flex-col h-[560px]">
+                            <div class="flex items-center justify-between border-b border-zinc-800/80 pb-3 mb-4">
+                                <div>
+                                    <h2 class="text-lg font-bold text-white">Jemin AI</h2>
+                                    <p class="text-xs text-zinc-400">Recalls saved memory notes across reloads. Start with "remember ..." to store a new note.</p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onclick="JeminApp.clearAiHistory()"
+                                    class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-200 transition"
+                                >
+                                    Reset Thread
+                                </button>
+                            </div>
+
+                            <div id="ai-chat-messages" class="flex-1 overflow-y-auto space-y-2.5 pr-1"></div>
+
+                            <div class="pt-3 mt-3 border-t border-zinc-800/80 flex gap-2">
+                                <input
+                                    id="ai-prompt-input"
+                                    type="text"
+                                    placeholder="Ask Jemin AI or say 'remember ...'..."
+                                    aria-label="Ask Jemin AI"
+                                    onkeydown="if(event.key==='Enter'){JeminApp.sendAiMessage();}"
+                                    class="flex-1 bg-zinc-950/90 border border-zinc-800 focus:border-sky-400/60 rounded-xl px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition"
+                                >
+                                <button
+                                    type="button"
+                                    onclick="JeminApp.sendAiMessage()"
+                                    class="px-4 py-2.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-zinc-950 text-sm font-semibold transition"
+                                >
+                                    Ask AI
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Saved AI Memory Notes -->
+                        <div class="lg:col-span-4 glass-card rounded-2xl p-5 flex flex-col h-[560px] space-y-3">
+                            <div class="flex items-center justify-between border-b border-zinc-800/80 pb-3">
+                                <h3 class="text-sm font-bold text-white">Saved AI Memory Notes</h3>
+                                <span id="ai-memory-badge" class="text-xs text-sky-300">0 notes</span>
+                            </div>
+                            <p class="text-xs text-zinc-400">
+                                Stored persistently in browser memory and referenced automatically by Jemin AI.
+                            </p>
+                            <div class="flex gap-2">
+                                <input
+                                    id="ai-memory-note-input"
+                                    type="text"
+                                    placeholder="Add a memory note..."
+                                    aria-label="Add a memory note"
+                                    onkeydown="if(event.key==='Enter'){JeminApp.addAiMemoryNote();}"
+                                    class="flex-1 bg-zinc-950/90 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-100 placeholder-zinc-500 outline-none"
+                                >
+                                <button
+                                    type="button"
+                                    onclick="JeminApp.addAiMemoryNote()"
+                                    class="px-3 py-2 rounded-xl bg-sky-400 hover:bg-sky-300 text-zinc-950 text-xs font-semibold transition"
+                                >
+                                    Save
+                                </button>
+                            </div>
+                            <div id="ai-memory-notes-list" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 4: CUSTOM GAME LINKS & NEW TAB LAUNCHER -->
+                <section id="view-games" class="tab-view hidden space-y-6">
+                    <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h2 class="text-xl font-bold text-white">Custom Game Links</h2>
+                                <p class="text-xs text-zinc-400">
+                                    Save custom links and click any link or Launch button to open it in a new browser tab.
+                                </p>
+                            </div>
+                            <span id="games-total-badge" class="text-xs px-3 py-1 rounded-full bg-zinc-800 text-zinc-300">0 saved</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                            <input
+                                id="game-title-input"
+                                type="text"
+                                placeholder="Link / Game Title"
+                                aria-label="Link or Game Title"
+                                class="bg-zinc-950/90 border border-zinc-800 rounded-xl px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none"
+                            >
+                            <input
+                                id="game-url-input"
+                                type="text"
+                                placeholder="https://example.com"
+                                aria-label="Link or Game URL"
+                                onkeydown="if(event.key==='Enter'){JeminApp.addGameLink();}"
+                                class="bg-zinc-950/90 border border-zinc-800 rounded-xl px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none"
+                            >
+                            <button
+                                type="button"
+                                onclick="JeminApp.addGameLink()"
+                                class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-sm font-semibold transition"
+                            >
+                                Save & Open New Tab
+                            </button>
+                        </div>
+
+                        <div id="game-links-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1"></div>
+                    </div>
+
+                    <!-- Embedded Stage Viewer -->
+                    <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h3 class="text-base font-bold text-white">Embedded Portal Stage</h3>
+                                <p id="stage-status-label" class="text-xs text-zinc-400">Stage ready — no link loaded yet.</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button
+                                    type="button"
+                                    onclick="JeminApp.reloadStage()"
+                                    class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-200 transition"
+                                >
+                                    Reload
+                                </button>
+                                <button
+                                    type="button"
+                                    onclick="JeminApp.clearStage()"
+                                    class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-200 transition"
+                                >
+                                    Clear Stage
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="w-full h-[420px] rounded-2xl overflow-hidden border border-zinc-800 bg-zinc-950">
+                            <iframe
+                                id="portal-stage-frame"
+                                title="Jemin Embedded Stage"
+                                sandbox="allow-scripts allow-same-origin allow-forms"
+                                class="w-full h-full border-0 bg-zinc-950"
+                            ></iframe>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <!-- Sign-In / Account Switch Modal -->
+        <div id="login-gate-screen" class="hidden fixed inset-0 z-50 bg-zinc-950/95 backdrop-blur-md flex items-center justify-center p-4">
+            <div class="glass-card w-full max-w-md rounded-2xl border border-amber-400/30 p-6 space-y-5">
+                <div class="space-y-1">
+                    <div class="text-xs font-bold uppercase tracking-wider text-amber-300">Jemin Account Session</div>
+                    <h2 class="text-2xl font-bold text-white">Owner Sign In or Member Session</h2>
+                </div>
+
+                <div class="space-y-3">
+                    <div>
+                        <label for="login-username-input" class="block text-xs text-zinc-400 mb-1">Username</label>
+                        <input
+                            id="login-username-input"
+                            type="text"
+                            placeholder="dum dum"
+                            class="w-full bg-zinc-900 border border-zinc-800 focus:border-amber-400/60 rounded-xl px-3.5 py-2.5 text-sm text-zinc-100 outline-none"
+                        >
+                    </div>
+                    <div>
+                        <label for="login-password-input" class="block text-xs text-zinc-400 mb-1">Password</label>
+                        <input
+                            id="login-password-input"
+                            type="password"
+                            placeholder="dum dum"
+                            onkeydown="if(event.key==='Enter'){JeminApp.handleLoginSubmit();}"
+                            class="w-full bg-zinc-900 border border-zinc-800 focus:border-amber-400/60 rounded-xl px-3.5 py-2.5 text-sm text-zinc-100 outline-none"
+                        >
+                    </div>
+                    <p id="login-error-msg" class="hidden text-xs text-rose-400"></p>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <button
+                        type="button"
+                        onclick="JeminApp.continueAsStandardMember()"
+                        class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-200 transition"
+                    >
+                        Use Standard Member
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button
+                            type="button"
+                            onclick="JeminApp.closeLoginModalKeepCurrent()"
+                            class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-200 transition"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="button"
+                            onclick="JeminApp.handleLoginSubmit()"
+                            class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-bold transition"
+                        >
+                            Sign In
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notification Container -->
+        <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // 1. Web Audio Sound Effects Singleton
+            if (!window.SoundFX) {
+                window.SoundFX = (function () {
+                    let audioCtx = null;
+                    let muted = false;
+
+                    function getCtx() {
+                        if (muted) return null;
+                        try {
+                            const Ctor = window.AudioContext || window.webkitAudioContext;
+                            if (!Ctor) return null;
+                            if (!audioCtx) audioCtx = new Ctor();
+                            if (audioCtx.state === 'suspended') {
+                                audioCtx.resume().catch(function () {});
+                            }
+                            return audioCtx;
+                        } catch (_) {
+                            return null;
+                        }
+                    }
+
+                    function tone(freq, duration, wave, peakGain, delaySec) {
+                        const ctx = getCtx();
+                        if (!ctx) return;
+                        try {
+                            const t0 = ctx.currentTime + (delaySec || 0);
+                            const osc = ctx.createOscillator();
+                            const gain = ctx.createGain();
+                            osc.type = wave || 'sine';
+                            osc.frequency.setValueAtTime(freq, t0);
+
+                            gain.gain.setValueAtTime(0.0001, t0);
+                            gain.gain.exponentialRampToValueAtTime(peakGain || 0.045, t0 + 0.015);
+                            gain.gain.exponentialRampToValueAtTime(0.0001, t0 + (duration || 0.12));
+
+                            osc.connect(gain);
+                            gain.connect(ctx.destination);
+                            osc.start(t0);
+                            osc.stop(t0 + (duration || 0.13));
+                        } catch (_) {}
+                    }
+
+                    return {
+                        play: function (kind) {
+                            if (muted) return;
+                            if (kind === 'send') {
+                                tone(600, 0.08, 'triangle', 0.045, 0);
+                                tone(820, 0.1, 'sine', 0.04, 0.05);
+                            } else if (kind === 'alert') {
+                                tone(250, 0.14, 'sawtooth', 0.04, 0);
+                                tone(195, 0.16, 'sawtooth', 0.035, 0.08);
+                            } else {
+                                tone(480, 0.07, 'sine', 0.035, 0);
+                            }
+                        },
+                        setMuted: function (val) {
+                            muted = Boolean(val);
+                        },
+                        isMuted: function () {
+                            return muted;
+                        }
+                    };
+                })();
+            }
+
+            // 2. Jemin AI Singleton
+            if (!window.JeminAI) {
+                window.JeminAI = (function () {
+                    function respond(prompt, ctx) {
+                        const text = String(prompt || '').trim();
+                        const lower = text.toLowerCase();
+                        const notes = Array.isArray(ctx && ctx.memoryNotes) ? ctx.memoryNotes : [];
+                        const user = (ctx && ctx.activeUser) || 'Member';
+                        const linksCount = Array.isArray(ctx && ctx.gameLinks) ? ctx.gameLinks.length : 0;
+
+                        if (lower.includes('remember') || lower.includes('memory') || lower.includes('notes')) {
+                            if (notes.length > 0) {
+                                return `Saved memory notes for ${user} (${notes.length}): ` +
+                                    notes.map(function (n, i) { return `${i + 1}. "${n.text}"`; }).join(' | ');
+                            }
+                            return `No custom AI memory notes saved yet for ${user}. Add one in the side panel or type "remember <note>".`;
+                        }
+
+                        const keywords = lower.split(/\W+/).filter(function (w) { return w.length > 3; });
+                        const recalled = notes.filter(function (n) {
+                            const noteLower = String(n.text || '').toLowerCase();
+                            return keywords.some(function (kw) { return noteLower.includes(kw); });
+                        });
+
+                        const recallNote = recalled.length > 0
+                            ? ` [Recalled Memory: ${recalled.map(function (r) { return r.text; }).join('; ')}]`
+                            : (notes.length > 0 ? ` [Memory Notes Stored: ${notes.length}]` : '');
+
+                        return `Jemin AI ready for ${user}. Regarding "${text}" — your chats, AI memory, ${linksCount} game link(s), roles, bans, and portal settings are persisted in browser memory.${recallNote}`;
+                    }
+
+                    return { respond: respond };
+                })();
+            }
+
+            // 3. Jemin Search Singleton
+            if (!window.JeminSearch) {
+                window.JeminSearch = (function () {
+                    let query = '';
+                    return {
+                        handleInput: function (val) {
+                            query = String(val || '');
+                            if (window.JeminApp && typeof window.JeminApp.onSearchQueryChanged === 'function') {
+                                window.JeminApp.onSearchQueryChanged(query);
+                            }
+                        },
+                        run: function (val) {
+                            query = String(val || '').trim();
+                            if (window.JeminApp && typeof window.JeminApp.executeSearch === 'function') {
+                                window.JeminApp.executeSearch(query);
+                            }
+                        },
+                        getQuery: function () {
+                            return query;
+                        }
+                    };
+                })();
+            }
+
+            // 4. Jemin Portal Application Singleton
+            const OWNER_USERNAME = 'SaturoSukuna1134';
+            const DEFAULT_VISITOR_NAME = 'Member';
+            const ASSIGNABLE_ROLES = ['Admin', 'Mod', 'Dev', 'Coder', 'Member'];
+            const PRESET_TITLES = [
+                'Owner',
+                'King of Curses',
+                'Portal Architect',
+                'Admin',
+                'Mod',
+                'Dev',
+                'Coder',
+                'Member'
+            ];
+
+            const STORAGE_KEYS = {
+                state: 'jemin_portal_state_v1',
+                messages: 'jemin_portal_messages_v1',
+                aiHistory: 'jemin_portal_ai_history_v1',
+                aiNotes: 'jemin_portal_ai_notes_v1',
+                gameLinks: 'jemin_portal_game_links_v1'
+            };
+
+            const FILTER_WORDS = [
+                'fuck', 'shit', 'bitch', 'asshole', 'bastard', 'dick', 'crap', 'slut', 'whore',
+                'idiot', 'stupid', 'dumb', 'moron', 'trash', 'loser', 'shut up'
+            ];
+
+            let appState = getDefaultState();
+            let messages = getDefaultMessages();
+            let aiHistory = getDefaultAiHistory();
+            let aiNotes = getDefaultAiNotes();
+            let gameLinks = getDefaultGameLinks();
+
+            function cloneJson(val, fallback) {
+                try {
+                    return JSON.parse(JSON.stringify(val));
+                } catch (_) {
+                    return fallback;
+                }
+            }
+
+            function getDefaultState() {
+                return {
+                    activeTab: 'home',
+                    activeAccount: DEFAULT_VISITOR_NAME,
+                    isOwnerSession: false,
+                    authenticated: true,
+                    loginModalOpen: false,
+                    equippedTitle: 'Member',
+                    customTitles: [],
+                    userRoles: {},
+                    bannedUsers: {},
+                    modLogs: [],
+                    filterMode: 'censor',
+                    muted: false,
+                    cloaked: false,
+                    ownerDrawerCollapsed: false,
+                    lastLaunchedLinkId: null,
+                    stageUrl: '',
+                    stageTitle: ''
+                };
+            }
+
+            function getDefaultMessages() {
+                return [
+                    {
+                        id: 'msg_welcome_1',
+                        author: 'System',
+                        role: 'Mod',
+                        title: 'Portal Notice',
+                        text: 'Welcome to Jemin Room Chat. Messages persist automatically in your browser.',
+                        time: formatTime(new Date())
+                    }
+                ];
+            }
+
+            function getDefaultAiHistory() {
+                return [
+                    {
+                        id: 'ai_init_1',
+                        sender: 'Jemin AI',
+                        text: 'Welcome to Jemin AI. Ask me anything or say "remember <note>" to save persistent memory across reloads.',
+                        time: formatTime(new Date())
+                    }
+                ];
+            }
+
+            function getDefaultAiNotes() {
+                return [
+                    {
+                        id: 'note_default_1',
+                        text: 'Jemin v3.5 supports persistent chats, AI memory notes, custom game links, and tab cloaking.',
+                        time: formatTime(new Date())
+                    }
+                ];
+            }
+
+            function getDefaultGameLinks() {
+                return [
+                    {
+                        id: 'link_default_1',
+                        title: 'MDN Web Docs',
+                        url: 'https://developer.mozilla.org/',
+                        pinned: true,
+                        launches: 0
+                    },
+                    {
+                        id: 'link_default_2',
+                        title: 'GitHub',
+                        url: 'https://github.com/',
+                        pinned: false,
+                        launches: 0
+                    }
+                ];
+            }
+
+            function formatTime(d) {
+                try {
+                    return new Date(d).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                } catch (_) {
+                    return 'Now';
+                }
+            }
+
+            function escapeHtml(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function escapeRegex(str) {
+                return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            }
+
+            function isExactOwnerUsername(name) {
+                return String(name || '').trim() === OWNER_USERNAME;
+            }
+
+            function isOwner() {
+                return Boolean(appState.isOwnerSession) && isExactOwnerUsername(appState.activeAccount);
+            }
+
+            function getUserRole(username) {
+                const clean = String(username || '').trim();
+                if (isExactOwnerUsername(clean)) return 'Owner';
+                const assigned = appState.userRoles && appState.userRoles[clean];
+                if (ASSIGNABLE_ROLES.indexOf(assigned) !== -1) return assigned;
+                return 'Member';
+            }
+
+            function canModerate() {
+                if (isOwner()) return true;
+                const r = getUserRole(appState.activeAccount);
+                return r === 'Admin' || r === 'Mod';
+            }
+
+            function canBan() {
+                return isOwner();
+            }
+
+            function isUserBanned(username) {
+                const clean = String(username || '').trim().toLowerCase();
+                if (!clean || clean === OWNER_USERNAME.toLowerCase()) return false;
+                return Boolean(appState.bannedUsers && appState.bannedUsers[clean]);
+            }
+
+            function enforceOwnerIntegrity() {
+                if (appState.userRoles && appState.userRoles[OWNER_USERNAME]) {
+                    delete appState.userRoles[OWNER_USERNAME];
+                }
+                Object.keys(appState.bannedUsers || {}).forEach(function (k) {
+                    if (String(k).trim().toLowerCase() === OWNER_USERNAME.toLowerCase()) {
+                        delete appState.bannedUsers[k];
+                    }
+                });
+
+                const currentName = String(appState.activeAccount || '').trim();
+                const ownerAuthActive = Boolean(appState.isOwnerSession) && isExactOwnerUsername(currentName);
+
+                if (ownerAuthActive) {
+                    appState.activeAccount = OWNER_USERNAME;
+                    appState.isOwnerSession = true;
+                    if (!appState.equippedTitle || appState.equippedTitle === 'Member') {
+                        appState.equippedTitle = 'Owner';
+                    }
+                } else {
+                    const safeMemberName = (!currentName || isExactOwnerUsername(currentName))
+                        ? DEFAULT_VISITOR_NAME
+                        : currentName;
+                    appState.activeAccount = safeMemberName;
+                    appState.isOwnerSession = false;
+                    const memberRole = getUserRole(safeMemberName);
+                    if (!appState.equippedTitle || appState.equippedTitle === 'Owner') {
+                        appState.equippedTitle = memberRole;
+                    }
+                }
+                appState.authenticated = true;
+            }
+
+            function loadAllMemory() {
+                try {
+                    const rawState = localStorage.getItem(STORAGE_KEYS.state);
+                    if (rawState) {
+                        const parsed = JSON.parse(rawState);
+                        appState = Object.assign(getDefaultState(), parsed, {
+                            activeAccount: DEFAULT_VISITOR_NAME,
+                            isOwnerSession: false,
+                            userRoles: Object.assign({}, (parsed && parsed.userRoles) || {}),
+                            bannedUsers: Object.assign({}, (parsed && parsed.bannedUsers) || {}),
+                            modLogs: Array.isArray(parsed && parsed.modLogs) ? parsed.modLogs : [],
+                            customTitles: Array.isArray(parsed && parsed.customTitles) ? parsed.customTitles : [],
+                            loginModalOpen: false
+                        });
+                    } else {
+                        appState = getDefaultState();
+                    }
+                } catch (_) {
+                    appState = getDefaultState();
+                }
+
+                try {
+                    const rawMsgs = localStorage.getItem(STORAGE_KEYS.messages);
+                    messages = rawMsgs ? JSON.parse(rawMsgs) : getDefaultMessages();
+                    if (!Array.isArray(messages)) messages = getDefaultMessages();
+                } catch (_) {
+                    messages = getDefaultMessages();
+                }
+
+                try {
+                    const rawAi = localStorage.getItem(STORAGE_KEYS.aiHistory);
+                    aiHistory = rawAi ? JSON.parse(rawAi) : getDefaultAiHistory();
+                    if (!Array.isArray(aiHistory)) aiHistory = getDefaultAiHistory();
+                } catch (_) {
+                    aiHistory = getDefaultAiHistory();
+                }
+
+                try {
+                    const rawNotes = localStorage.getItem(STORAGE_KEYS.aiNotes);
+                    aiNotes = rawNotes ? JSON.parse(rawNotes) : getDefaultAiNotes();
+                    if (!Array.isArray(aiNotes)) aiNotes = getDefaultAiNotes();
+                } catch (_) {
+                    aiNotes = getDefaultAiNotes();
+                }
+
+                try {
+                    const rawLinks = localStorage.getItem(STORAGE_KEYS.gameLinks);
+                    gameLinks = rawLinks ? JSON.parse(rawLinks) : getDefaultGameLinks();
+                    if (!Array.isArray(gameLinks)) gameLinks = getDefaultGameLinks();
+                } catch (_) {
+                    gameLinks = getDefaultGameLinks();
+                }
+
+                enforceOwnerIntegrity();
+                window.SoundFX.setMuted(Boolean(appState.muted));
+            }
+
+            function saveAllMemory() {
+                enforceOwnerIntegrity();
+                try {
+                    const persistableState = Object.assign({}, appState, {
+                        activeAccount: DEFAULT_VISITOR_NAME,
+                        isOwnerSession: false,
+                        loginModalOpen: false
+                    });
+                    localStorage.setItem(STORAGE_KEYS.state, JSON.stringify(persistableState));
+                    localStorage.setItem(STORAGE_KEYS.messages, JSON.stringify(messages));
+                    localStorage.setItem(STORAGE_KEYS.aiHistory, JSON.stringify(aiHistory));
+                    localStorage.setItem(STORAGE_KEYS.aiNotes, JSON.stringify(aiNotes));
+                    localStorage.setItem(STORAGE_KEYS.gameLinks, JSON.stringify(gameLinks));
+                } catch (_) {}
+                renderMemoryInspector();
+            }
+
+            function showToast(text) {
+                const container = document.getElementById('toast-container');
+                if (!container) return;
+                const el = document.createElement('div');
+                el.className = 'glass-card border border-amber-400/35 rounded-xl px-4 py-2.5 text-xs font-medium text-zinc-100 shadow-xl transition-opacity duration-300';
+                el.textContent = String(text || '');
+                container.appendChild(el);
+                setTimeout(function () {
+                    el.style.opacity = '0';
+                    setTimeout(function () {
+                        if (el.parentNode) el.parentNode.removeChild(el);
+                    }, 300);
+                }, 2600);
+            }
+
+            function addModLog(entryText) {
+                if (!Array.isArray(appState.modLogs)) appState.modLogs = [];
+                appState.modLogs.unshift({
+                    id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                    text: String(entryText || ''),
+                    time: formatTime(new Date())
+                });
+                if (appState.modLogs.length > 60) {
+                    appState.modLogs = appState.modLogs.slice(0, 60);
+                }
+            }
+
+            function applyChatFilter(rawText) {
+                const mode = appState.filterMode || 'censor';
+                const text = String(rawText || '');
+                if (mode === 'off') {
+                    return { allowed: true, text: text };
+                }
+                let matched = false;
+                let censored = text;
+                FILTER_WORDS.forEach(function (word) {
+                    const re = new RegExp('\\b' + escapeRegex(word) + '\\b', 'gi');
+                    if (re.test(censored)) {
+                        matched = true;
+                        censored = censored.replace(re, function (m) {
+                            return '*'.repeat(Math.max(3, m.length));
+                        });
+                    }
+                });
+                if (matched && mode === 'block') {
+                    return { allowed: false, text: text };
+                }
+                return { allowed: true, text: censored };
+            }
+
+            function normalizeExternalUrl(rawUrl) {
+                const trimmed = String(rawUrl || '').trim();
+                if (!trimmed) return '';
+                const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : 'https://' + trimmed;
+                try {
+                    const parsed = new URL(candidate);
+                    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+                        return parsed.href;
+                    }
+                    return '';
+                } catch (_) {
+                    return '';
+                }
+            }
+
+            // Authentication & Session Controls
+            function openLoginModal() {
+                appState.loginModalOpen = true;
+                const modal = document.getElementById('login-gate-screen');
+                const errEl = document.getElementById('login-error-msg');
+                const userInp = document.getElementById('login-username-input');
+                const passInp = document.getElementById('login-password-input');
+                if (errEl) {
+                    errEl.textContent = '';
+                    errEl.classList.add('hidden');
+                }
+                if (userInp) userInp.value = '';
+                if (passInp) passInp.value = '';
+                if (modal) modal.classList.remove('hidden');
+                if (userInp) userInp.focus();
+                window.SoundFX.play('click');
+            }
+
+            function closeLoginModalKeepCurrent() {
+                appState.loginModalOpen = false;
+                const modal = document.getElementById('login-gate-screen');
+                if (modal) modal.classList.add('hidden');
+                window.SoundFX.play('click');
+            }
+
+            function continueAsStandardMember() {
+                const userInp = document.getElementById('login-username-input');
+                const requested = userInp ? String(userInp.value || '').trim() : '';
+                const safeName = (!requested || isExactOwnerUsername(requested)) ? DEFAULT_VISITOR_NAME : requested;
+                appState.activeAccount = safeName;
+                appState.isOwnerSession = false;
+                appState.equippedTitle = getUserRole(safeName);
+                appState.loginModalOpen = false;
+                const modal = document.getElementById('login-gate-screen');
+                if (modal) modal.classList.add('hidden');
+                saveAllMemory();
+                renderAll();
+                window.SoundFX.play('click');
+                showToast(`Active session: ${safeName} (Member)`);
+            }
+
+            function handleLoginSubmit() {
+                const userInp = document.getElementById('login-username-input');
+                const passInp = document.getElementById('login-password-input');
+                const errEl = document.getElementById('login-error-msg');
+                const username = userInp ? String(userInp.value || '').trim() : '';
+                const password = passInp ? String(passInp.value || '') : '';
+
+                if (!username) {
+                    if (errEl) {
+                        errEl.textContent = 'Enter a username to sign in.';
+                        errEl.classList.remove('hidden');
+                    }
+                    window.SoundFX.play('alert');
+                    return;
+                }
+
+                if (isExactOwnerUsername(username)) {
+                    if (password.length > 0) {
+                        appState.activeAccount = OWNER_USERNAME;
+                        appState.isOwnerSession = true;
+                        appState.equippedTitle = 'Owner';
+                        appState.loginModalOpen = false;
+                        const modal = document.getElementById('login-gate-screen');
+                        if (modal) modal.classList.add('hidden');
+                        addModLog(`${OWNER_USERNAME} signed in to Owner session.`);
+                        saveAllMemory();
+                        renderAll();
+                        window.SoundFX.play('send');
+                        showToast(`Signed in as ${OWNER_USERNAME} (Owner)`);
+                    } else {
+                        if (errEl) {
+                            errEl.textContent = 'Enter your password for SaturoSukuna1134.';
+                            errEl.classList.remove('hidden');
+                        }
+                        window.SoundFX.play('alert');
+                    }
+                    return;
+                }
+
+                // Any non-owner username becomes a standard Member session
+                appState.activeAccount = username;
+                appState.isOwnerSession = false;
+                appState.equippedTitle = getUserRole(username);
+                appState.loginModalOpen = false;
+                const modal = document.getElementById('login-gate-screen');
+                if (modal) modal.classList.add('hidden');
+                saveAllMemory();
+                renderAll();
+                window.SoundFX.play('click');
+                showToast(`Signed in as ${username} (Member)`);
+            }
+
+            function signOut() {
+                if (isOwner()) {
+                    addModLog(`${OWNER_USERNAME} signed out to Member session.`);
+                }
+                appState.activeAccount = DEFAULT_VISITOR_NAME;
+                appState.isOwnerSession = false;
+                appState.equippedTitle = 'Member';
+                saveAllMemory();
+                renderAll();
+                window.SoundFX.play('click');
+                showToast('Signed out to standard Member session');
+            }
+
+            function toggleAuthSession() {
+                if (isOwner()) {
+                    signOut();
+                } else {
+                    openLoginModal();
+                }
+            }
+
+            // Navigation, SoundFX & Tab Cloak
+            function switchTab(tabName) {
+                const validTabs = ['home', 'chat', 'ai', 'games'];
+                const target = validTabs.indexOf(tabName) !== -1 ? tabName : 'home';
+                appState.activeTab = target;
+                saveAllMemory();
+                renderTabs();
+                window.SoundFX.play('click');
+            }
+
+            function toggleMute() {
+                appState.muted = !appState.muted;
+                window.SoundFX.setMuted(appState.muted);
+                saveAllMemory();
+                renderHeader();
+                if (!appState.muted) {
+                    window.SoundFX.play('click');
+                }
+                showToast(appState.muted ? 'SoundFX muted' : 'SoundFX enabled');
+            }
+
+            function applyCloakState() {
+                if (appState.cloaked) {
+                    document.title = 'My Drive - Google Drive';
+                } else {
+                    document.title = 'Jemin — Portal & Workspace';
+                }
+            }
+
+            function toggleCloak() {
+                appState.cloaked = !appState.cloaked;
+                applyCloakState();
+                saveAllMemory();
+                renderHeader();
+                window.SoundFX.play('click');
+                showToast(appState.cloaked ? 'Tab cloak enabled (Google Drive)' : 'Tab cloak disabled');
+            }
+
+            // Chat Actions
+            function submitChatFrom(inputId) {
+                const input = document.getElementById(inputId);
+                if (!input) return;
+                const rawText = String(input.value || '').trim();
+                if (!rawText) return;
+
+                if (isUserBanned(appState.activeAccount)) {
+                    window.SoundFX.play('alert');
+                    showToast('Your account is currently banned from sending messages.');
+                    return;
+                }
+
+                const filtered = applyChatFilter(rawText);
+                if (!filtered.allowed) {
+                    window.SoundFX.play('alert');
+                    showToast('Message blocked by chat filter.');
+                    return;
+                }
+
+                const role = getUserRole(appState.activeAccount);
+                const title = appState.equippedTitle || role;
+
+                messages.push({
+                    id: 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                    author: appState.activeAccount,
+                    role: role,
+                    title: title,
+                    text: filtered.text,
+                    time: formatTime(new Date())
+                });
+
+                input.value = '';
+                saveAllMemory();
+                renderChat();
+                window.SoundFX.play('send');
+            }
+
+            function deleteMessage(msgId) {
+                if (!canModerate()) {
+                    window.SoundFX.play('alert');
+                    showToast('Only Owner, Admin, or Mod can delete messages.');
+                    return;
+                }
+                const beforeLen = messages.length;
+                messages = messages.filter(function (m) { return m.id !== msgId; });
+                if (messages.length !== beforeLen) {
+                    addModLog(`${appState.activeAccount} deleted message ${msgId}.`);
+                    saveAllMemory();
+                    renderChat();
+                    window.SoundFX.play('click');
+                    showToast('Message deleted');
+                }
+            }
+
+            function clearChatMessages() {
+                if (!canModerate()) {
+                    window.SoundFX.play('alert');
+                    showToast('Only Owner, Admin, or Mod can clear Room Chat.');
+                    return;
+                }
+                messages = getDefaultMessages();
+                addModLog(`${appState.activeAccount} cleared Room Chat history.`);
+                saveAllMemory();
+                renderChat();
+                window.SoundFX.play('click');
+                showToast('Room Chat cleared');
+            }
+
+            // Jemin AI & Memory Notes
+            function sendAiMessage() {
+                const input = document.getElementById('ai-prompt-input');
+                if (!input) return;
+                const prompt = String(input.value || '').trim();
+                if (!prompt) return;
+
+                const nowTime = formatTime(new Date());
+                aiHistory.push({
+                    id: 'ai_u_' + Date.now(),
+                    sender: appState.activeAccount,
+                    text: prompt,
+                    time: nowTime
+                });
+
+                const rememberMatch = prompt.match(/^remember\s+(.+)/i);
+                if (rememberMatch && rememberMatch[1]) {
+                    const noteText = rememberMatch[1].trim();
+                    if (noteText) {
+                        aiNotes.unshift({
+                            id: 'note_' + Date.now(),
+                            text: noteText,
+                            time: nowTime
+                        });
+                    }
+                }
+
+                const replyText = window.JeminAI.respond(prompt, {
+                    activeUser: appState.activeAccount,
+                    memoryNotes: aiNotes,
+                    gameLinks: gameLinks
+                });
+
+                aiHistory.push({
+                    id: 'ai_b_' + (Date.now() + 1),
+                    sender: 'Jemin AI',
+                    text: replyText,
+                    time: formatTime(new Date())
+                });
+
+                input.value = '';
+                saveAllMemory();
+                renderAi();
+                renderHome();
+                window.SoundFX.play('send');
+            }
+
+            function addAiMemoryNote() {
+                const input = document.getElementById('ai-memory-note-input');
+                if (!input) return;
+                const noteText = String(input.value || '').trim();
+                if (!noteText) return;
+
+                aiNotes.unshift({
+                    id: 'note_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+                    text: noteText,
+                    time: formatTime(new Date())
+                });
+                input.value = '';
+                saveAllMemory();
+                renderAi();
+                renderHome();
+                window.SoundFX.play('send');
+                showToast('Saved AI memory note');
+            }
+
+            function deleteAiMemoryNote(noteId) {
+                aiNotes = aiNotes.filter(function (n) { return n.id !== noteId; });
+                saveAllMemory();
+                renderAi();
+                renderHome();
+                window.SoundFX.play('click');
+                showToast('Removed memory note');
+            }
+
+            function clearAiHistory() {
+                aiHistory = getDefaultAiHistory();
+                saveAllMemory();
+                renderAi();
+                window.SoundFX.play('click');
+                showToast('Reset Jemin AI thread');
+            }
+
+            // Custom Game Links & Stage
+            function addGameLink() {
+                const titleInput = document.getElementById('game-title-input');
+                const urlInput = document.getElementById('game-url-input');
+                const rawTitle = titleInput ? String(titleInput.value || '').trim() : '';
+                const rawUrl = urlInput ? String(urlInput.value || '').trim() : '';
+                const safeUrl = normalizeExternalUrl(rawUrl);
+
+                if (!safeUrl) {
+                    window.SoundFX.play('alert');
+                    showToast('Please enter a valid URL (e.g. https://example.com).');
+                    return;
+                }
+
+                const title = rawTitle || safeUrl;
+                const newItem = {
+                    id: 'link_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+                    title: title,
+                    url: safeUrl,
+                    pinned: false,
+                    launches: 1
+                };
+
+                gameLinks.unshift(newItem);
+                appState.lastLaunchedLinkId = newItem.id;
+                appState.stageUrl = safeUrl;
+                appState.stageTitle = title;
+
+                if (titleInput) titleInput.value = '';
+                if (urlInput) urlInput.value = '';
+
+                saveAllMemory();
+                renderGameLinks();
+                renderHome();
+
+                try {
+                    window.open(safeUrl, '_blank', 'noopener,noreferrer');
+                } catch (_) {}
+
+                window.SoundFX.play('send');
+                showToast(`Saved & opened "${title}" in a new tab`);
+            }
+
+            function launchGameLink(linkId) {
+                const item = gameLinks.find(function (g) { return g.id === linkId; });
+                if (!item) return;
+                const safeUrl = normalizeExternalUrl(item.url);
+                if (!safeUrl) {
+                    window.SoundFX.play('alert');
+                    showToast('Invalid URL');
+                    return;
+                }
+                item.launches = (Number(item.launches) || 0) + 1;
+                appState.lastLaunchedLinkId = item.id;
+                appState.stageUrl = safeUrl;
+                appState.stageTitle = item.title;
+                saveAllMemory();
+                renderGameLinks();
+                renderHome();
+                try {
+                    window.open(safeUrl, '_blank', 'noopener,noreferrer');
+                } catch (_) {}
+                window.SoundFX.play('click');
+                showToast(`Opened "${item.title}" in a new tab`);
+            }
+
+            function openLastLaunchedLink() {
+                if (gameLinks.length === 0) {
+                    window.SoundFX.play('alert');
+                    showToast('No saved game links yet.');
+                    return;
+                }
+                const target = gameLinks.find(function (g) { return g.id === appState.lastLaunchedLinkId; }) || gameLinks[0];
+                launchGameLink(target.id);
+            }
+
+            function togglePinLink(linkId) {
+                const item = gameLinks.find(function (g) { return g.id === linkId; });
+                if (!item) return;
+                item.pinned = !item.pinned;
+                saveAllMemory();
+                renderGameLinks();
+                renderHome();
+                window.SoundFX.play('click');
+            }
+
+            function deleteGameLink(linkId) {
+                gameLinks = gameLinks.filter(function (g) { return g.id !== linkId; });
+                if (appState.lastLaunchedLinkId === linkId) {
+                    appState.lastLaunchedLinkId = gameLinks[0] ? gameLinks[0].id : null;
+                }
+                saveAllMemory();
+                renderGameLinks();
+                renderHome();
+                window.SoundFX.play('click');
+                showToast('Removed game link');
+            }
+
+            function reloadStage() {
+                const frame = document.getElementById('portal-stage-frame');
+                if (!frame) return;
+                if (appState.stageUrl) {
+                    frame.src = appState.stageUrl;
+                    window.SoundFX.play('click');
+                    showToast(`Reloaded stage: ${appState.stageTitle || appState.stageUrl}`);
+                } else {
+                    showToast('No URL loaded in stage.');
+                }
+            }
+
+            function clearStage() {
+                const frame = document.getElementById('portal-stage-frame');
+                appState.stageUrl = '';
+                appState.stageTitle = '';
+                if (frame) frame.src = 'about:blank';
+                saveAllMemory();
+                renderGameLinks();
+                window.SoundFX.play('click');
+                showToast('Cleared portal stage');
+            }
+
+            // Owner Powers, Moderation & Memory Vault
+            function toggleOwnerDrawer() {
+                if (!isOwner()) return;
+                appState.ownerDrawerCollapsed = !appState.ownerDrawerCollapsed;
+                saveAllMemory();
+                renderModerationConsole();
+                window.SoundFX.play('click');
+            }
+
+            function equipPresetTitle(titleVal) {
+                if (!isOwner()) {
+                    window.SoundFX.play('alert');
+                    showToast('Only SaturoSukuna1134 (Owner) can equip titles.');
+                    return;
+                }
+                const clean = String(titleVal || '').trim();
+                if (!clean) return;
+                appState.equippedTitle = clean;
+                addModLog(`${OWNER_USERNAME} equipped title "${clean}".`);
+                saveAllMemory();
+                renderHeader();
+                renderModerationConsole();
+                window.SoundFX.play('click');
+                showToast(`Equipped title: ${clean}`);
+            }
+
+            function addCustomTitle() {
+                if (!isOwner()) {
+                    window.SoundFX.play('alert');
+                    showToast('Only SaturoSukuna1134 (Owner) can create custom titles.');
+                    return;
+                }
+                const input = document.getElementById('custom-title-input');
+                const titleVal = input ? String(input.value || '').trim() : '';
+                if (!titleVal) return;
+
+                if (!Array.isArray(appState.customTitles)) appState.customTitles = [];
+                if (appState.customTitles.indexOf(titleVal) === -1) {
+                    appState.customTitles.push(titleVal);
+                }
+                appState.equippedTitle = titleVal;
+                if (input) input.value = '';
+
+                addModLog(`${OWNER_USERNAME} created and equipped custom title "${titleVal}".`);
+                saveAllMemory();
+                renderHeader();
+                renderModerationConsole();
+                window.SoundFX.play('send');
+                showToast(`Equipped custom title: ${titleVal}`);
+            }
+
+            function assignRole() {
+                if (!isOwner()) {
+                    window.SoundFX.play('alert');
+                    showToast('Only SaturoSukuna1134 (Owner) can assign roles.');
+                    return;
+                }
+                const targetInput = document.getElementById('role-target-input');
+                const roleSelect = document.getElementById('role-select-input');
+                const target = targetInput ? String(targetInput.value || '').trim() : '';
+                const role = roleSelect ? String(roleSelect.value || 'Member') : 'Member';
+
+                if (!target) {
+                    window.SoundFX.play('alert');
+                    showToast('Enter a username to assign a role.');
+                    return;
+                }
+                if (isExactOwnerUsername(target)) {
+                    window.SoundFX.play('alert');
+                    showToast(`${OWNER_USERNAME} is always the exclusive Owner.`);
+                    return;
+                }
+                if (ASSIGNABLE_ROLES.indexOf(role) === -1) return;
+
+                appState.userRoles[target] = role;
+                if (targetInput) targetInput.value = '';
+                addModLog(`${OWNER_USERNAME} assigned role "${role}" to ${target}.`);
+                saveAllMemory();
+                renderModerationConsole();
+                window.SoundFX.play('send');
+                showToast(`Assigned ${role} to ${target}`);
+            }
+
+            function removeRole(username) {
+                if (!isOwner()) {
+                    window.SoundFX.play('alert');
+                    showToast('Only SaturoSukuna1134 (Owner) can remove roles.');
+                    return;
+                }
+                delete appState.userRoles[username];
+                addModLog(`${OWNER_USERNAME} removed role assignment for ${username}.`);
+                saveAllMemory();
+                renderModerationConsole();
+                window.SoundFX.play('click');
+                showToast(`Removed role for ${username}`);
+            }
+
+            function banUser() {
+                if (!canBan()) {
+                    window.SoundFX.play('alert');
+                    showToast('Only SaturoSukuna1134 (Owner) can ban users.');
+                    return;
+                }
+                const targetInput = document.getElementById('ban-target-input');
+                const reasonInput = document.getElementById('ban-reason-input');
+                const rawTarget = targetInput ? String(targetInput.value || '').trim() : '';
+                const reason = reasonInput ? String(reasonInput.value || '').trim() : 'Policy violation';
+
+                if (!rawTarget) {
+                    window.SoundFX.play('alert');
+                    showToast('Enter a username to ban.');
+                    return;
+                }
+                if (isExactOwnerUsername(rawTarget)) {
+                    window.SoundFX.play('alert');
+                    showToast('Cannot ban the exclusive Owner.');
+                    return;
+                }
+
+                const key = rawTarget.toLowerCase();
+                appState.bannedUsers[key] = {
+                    username: rawTarget,
+                    reason: reason || 'Policy violation',
+                    time: formatTime(new Date())
+                };
+                if (targetInput) targetInput.value = '';
+                if (reasonInput) reasonInput.value = '';
+                addModLog(`${OWNER_USERNAME} banned ${rawTarget} (${reason || 'Policy violation'}).`);
+                saveAllMemory();
+                renderModerationConsole();
+                window.SoundFX.play('alert');
+                showToast(`Banned ${rawTarget}`);
+            }
+
+            function unbanUser(key) {
+                if (!canBan()) {
+                    window.SoundFX.play('alert');
+                    showToast('Only SaturoSukuna1134 (Owner) can unban users.');
+                    return;
+                }
+                const entry = appState.bannedUsers[key];
+                const label = entry ? entry.username : key;
+                delete appState.bannedUsers[key];
+                addModLog(`${OWNER_USERNAME} unbanned ${label}.`);
+                saveAllMemory();
+                renderModerationConsole();
+                window.SoundFX.play('click');
+                showToast(`Unbanned ${label}`);
+            }
+
+            function setFilterMode(mode) {
+                if (!canModerate()) {
+                    window.SoundFX.play('alert');
+                    showToast('Only Owner, Admin, or Mod can change the chat filter.');
+                    return;
+                }
+                const validModes = ['censor', 'block', 'off'];
+                appState.filterMode = validModes.indexOf(mode) !== -1 ? mode : 'censor';
+                addModLog(`${appState.activeAccount} set chat filter to "${appState.filterMode}".`);
+                saveAllMemory();
+                renderModerationConsole();
+                window.SoundFX.play('click');
+                showToast(`Chat filter: ${appState.filterMode}`);
+            }
+
+            function clearModLogs() {
+                if (!isOwner()) {
+                    window.SoundFX.play('alert');
+                    showToast('Only SaturoSukuna1134 (Owner) can clear the moderation log.');
+                    return;
+                }
+                appState.modLogs = [];
+                saveAllMemory();
+                renderModerationConsole();
+                window.SoundFX.play('click');
+                showToast('Moderation log cleared');
+            }
+
+            function forceSaveAllMemory() {
+                saveAllMemory();
+                window.SoundFX.play('send');
+                showToast('Saved memory snapshot to localStorage');
+            }
+
+            function exportMemoryBackup() {
+                const payload = JSON.stringify({
+                    messages: messages,
+                    aiHistory: aiHistory,
+                    aiNotes: aiNotes,
+                    gameLinks: gameLinks,
+                    userRoles: appState.userRoles,
+                    bannedUsers: appState.bannedUsers,
+                    filterMode: appState.filterMode
+                }, null, 2);
+
+                let copied = false;
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = payload;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    copied = document.execCommand('copy');
+                    document.body.removeChild(ta);
+                } catch (_) {
+                    copied = false;
+                }
+
+                window.SoundFX.play(copied ? 'send' : 'click');
+                showToast(copied ? 'Copied JSON memory backup to clipboard' : 'Prepared JSON memory backup');
+            }
+
+            function resetPortalMemoryKeepOwner() {
+                if (!isOwner()) {
+                    window.SoundFX.play('alert');
+                    showToast('Only SaturoSukuna1134 (Owner) can reset portal memory.');
+                    return;
+                }
+                messages = getDefaultMessages();
+                aiHistory = getDefaultAiHistory();
+                aiNotes = getDefaultAiNotes();
+                gameLinks = getDefaultGameLinks();
+                appState.userRoles = {};
+                appState.bannedUsers = {};
+                appState.modLogs = [];
+                appState.customTitles = [];
+                appState.equippedTitle = 'Owner';
+                appState.stageUrl = '';
+                appState.stageTitle = '';
+                appState.lastLaunchedLinkId = null;
+                addModLog(`${OWNER_USERNAME} reset portal memory while preserving Owner access.`);
+                saveAllMemory();
+                renderAll();
+                window.SoundFX.play('click');
+                showToast('Reset portal memory (Owner preserved)');
+            }
+
+            // Search Across Links, Chat & AI Memory
+            function onSearchQueryChanged(q) {
+                const clean = String(q || '').trim();
+                if (!clean) {
+                    const panel = document.getElementById('search-results-panel');
+                    if (panel) panel.classList.add('hidden');
+                    return;
+                }
+                executeSearch(clean);
+            }
+
+            function executeSearch(q) {
+                const term = String(q || '').trim().toLowerCase();
+                const panel = document.getElementById('search-results-panel');
+                const list = document.getElementById('search-results-list');
+                if (!panel || !list) return;
+
+                if (!term) {
+                    panel.classList.add('hidden');
+                    return;
+                }
+
+                const hits = [];
+                gameLinks.forEach(function (g) {
+                    if (String(g.title).toLowerCase().indexOf(term) !== -1 || String(g.url).toLowerCase().indexOf(term) !== -1) {
+                        hits.push({
+                            badge: 'Game Link',
+                            title: g.title,
+                            detail: g.url,
+                            action: function () { switchTab('games'); }
+                        });
+                    }
+                });
+                messages.forEach(function (m) {
+                    if (String(m.text).toLowerCase().indexOf(term) !== -1 || String(m.author).toLowerCase().indexOf(term) !== -1) {
+                        hits.push({
+                            badge: 'Room Chat',
+                            title: `${m.author} (${m.time})`,
+                            detail: m.text,
+                            action: function () { switchTab('chat'); }
+                        });
+                    }
+                });
+                aiNotes.forEach(function (n) {
+                    if (String(n.text).toLowerCase().indexOf(term) !== -1) {
+                        hits.push({
+                            badge: 'AI Memory',
+                            title: `Saved Note (${n.time})`,
+                            detail: n.text,
+                            action: function () { switchTab('ai'); }
+                        });
+                    }
+                });
+
+                panel.classList.remove('hidden');
+                if (hits.length === 0) {
+                    list.innerHTML = `<div class="text-xs text-zinc-400 py-2">No matches for "${escapeHtml(term)}".</div>`;
+                    return;
+                }
+
+                list.innerHTML = hits.slice(0, 8).map(function (h, idx) {
+                    return `
+                        <button
+                            type="button"
+                            data-search-idx="${idx}"
+                            class="search-hit-btn text-left bg-zinc-950/80 hover:bg-zinc-900 border border-zinc-800 rounded-xl p-2.5 transition"
+                        >
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300">${escapeHtml(h.badge)}</div>
+                            <div class="text-xs font-semibold text-white truncate">${escapeHtml(h.title)}</div>
+                            <div class="text-[11px] text-zinc-400 truncate">${escapeHtml(h.detail)}</div>
+                        </button>
+                    `;
+                }).join('');
+
+                list.querySelectorAll('.search-hit-btn').forEach(function (btn) {
+                    const idx = Number(btn.getAttribute('data-search-idx'));
+                    const hit = hits[idx];
+                    if (hit && typeof hit.action === 'function') {
+                        btn.addEventListener('click', hit.action);
+                    }
+                });
+            }
+
+            function clearSearch() {
+                const inp = document.getElementById('top-search-input');
+                const panel = document.getElementById('search-results-panel');
+                if (inp) inp.value = '';
+                if (panel) panel.classList.add('hidden');
+            }
+
+            // Render Functions
+            function renderHeader() {
+                const nameEl = document.getElementById('active-user-name');
+                const roleEl = document.getElementById('active-user-role');
+                const titleEl = document.getElementById('active-user-title');
+                const signBtn = document.getElementById('sign-out-btn');
+                const role = getUserRole(appState.activeAccount);
+                const equippedTitle = appState.equippedTitle || role;
+
+                if (nameEl) {
+                    nameEl.textContent = appState.activeAccount;
+                    nameEl.className = isOwner()
+                        ? 'font-semibold text-amber-300'
+                        : 'font-semibold text-zinc-200';
+                }
+                if (roleEl) roleEl.textContent = role;
+                if (titleEl) titleEl.textContent = `Title: ${equippedTitle}`;
+
+                if (signBtn) {
+                    if (isOwner()) {
+                        signBtn.textContent = 'Sign Out';
+                        signBtn.className = 'px-3 py-2 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-xs font-medium text-rose-200 transition';
+                    } else {
+                        signBtn.textContent = 'Owner Sign In';
+                        signBtn.className = 'px-3 py-2 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-xs font-medium text-amber-200 transition';
+                    }
+                }
+
+                const soundIcon = document.getElementById('sound-toggle-icon');
+                const soundLabel = document.getElementById('sound-toggle-label');
+                if (soundIcon) soundIcon.textContent = appState.muted ? '🔇' : '🔊';
+                if (soundLabel) soundLabel.textContent = appState.muted ? 'SFX Off' : 'SFX On';
+
+                const cloakLabel = document.getElementById('cloak-toggle-label');
+                if (cloakLabel) cloakLabel.textContent = appState.cloaked ? 'Cloak: Drive' : 'Cloak: Off';
+                applyCloakState();
+            }
+
+            function renderTabs() {
+                const active = appState.activeTab || 'home';
+                document.querySelectorAll('.nav-tab-btn').forEach(function (btn) {
+                    const t = btn.getAttribute('data-tab');
+                    if (t === active) {
+                        btn.className = 'nav-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-400 text-zinc-950 transition';
+                    } else {
+                        btn.className = 'nav-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-zinc-300 hover:text-white hover:bg-zinc-800/80 transition';
+                    }
+                });
+
+                document.querySelectorAll('.tab-view').forEach(function (sec) {
+                    const secId = sec.id.replace('view-', '');
+                    sec.classList.toggle('hidden', secId !== active);
+                });
+            }
+
+            function buildMessageHtml(m, allowDelete) {
+                const badgeClass = m.role === 'Owner'
+                    ? 'bg-amber-400/20 text-amber-300 border-amber-400/30'
+                    : 'bg-zinc-800 text-zinc-300 border-zinc-700';
+
+                const delBtn = allowDelete
+                    ? `<button type="button" onclick="JeminApp.deleteMessage('${escapeHtml(m.id)}')" class="text-[11px] text-rose-400 hover:text-rose-300 ml-2">Delete</button>`
+                    : '';
+
+                return `
+                    <div class="bg-zinc-950/75 border border-zinc-800/80 rounded-xl p-3 space-y-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="text-xs font-bold text-white">${escapeHtml(m.author)}</span>
+                                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded border ${badgeClass}">${escapeHtml(m.role || 'Member')}</span>
+                                <span class="text-[10px] text-sky-300">${escapeHtml(m.title || '')}</span>
+                            </div>
+                            <div class="flex items-center">
+                                <span class="text-[10px] text-zinc-500">${escapeHtml(m.time || '')}</span>
+                                ${delBtn}
+                            </div>
+                        </div>
+                        <p class="text-xs text-zinc-200 break-words">${escapeHtml(m.text)}</p>
+                    </div>
+                `;
+            }
+
+            function renderChat() {
+                const homeFeed = document.getElementById('home-chat-messages');
+                const roomFeed = document.getElementById('room-chat-messages');
+                const modCanDelete = canModerate();
+
+                const html = messages.length > 0
+                    ? messages.map(function (m) { return buildMessageHtml(m, modCanDelete); }).join('')
+                    : '<div class="text-xs text-zinc-500 text-center py-6">No messages yet. Start the conversation!</div>';
+
+                if (homeFeed) {
+                    homeFeed.innerHTML = html;
+                    homeFeed.scrollTop = homeFeed.scrollHeight;
+                }
+                if (roomFeed) {
+                    roomFeed.innerHTML = html;
+                    roomFeed.scrollTop = roomFeed.scrollHeight;
+                }
+            }
+
+            function renderAi() {
+                const feed = document.getElementById('ai-chat-messages');
+                const notesList = document.getElementById('ai-memory-notes-list');
+                const badge = document.getElementById('ai-memory-badge');
+
+                if (badge) {
+                    badge.textContent = `${aiNotes.length} ${aiNotes.length === 1 ? 'note' : 'notes'}`;
+                }
+
+                if (feed) {
+                    feed.innerHTML = aiHistory.map(function (item) {
+                        const isBot = item.sender === 'Jemin AI';
+                        const cardStyle = isBot
+                            ? 'bg-sky-500/10 border-sky-400/25'
+                            : 'bg-zinc-950/80 border-zinc-800/80';
+                        const labelColor = isBot ? 'text-sky-300' : 'text-amber-300';
+                        return `
+                            <div class="border rounded-xl p-3 space-y-1 ${cardStyle}">
+                                <div class="flex items-center justify-between text-[11px]">
+                                    <span class="font-bold ${labelColor}">${escapeHtml(item.sender)}</span>
+                                    <span class="text-zinc-500">${escapeHtml(item.time || '')}</span>
+                                </div>
+                                <p class="text-xs text-zinc-200 leading-relaxed break-words">${escapeHtml(item.text)}</p>
+                            </div>
+                        `;
+                    }).join('');
+                    feed.scrollTop = feed.scrollHeight;
+                }
+
+                if (notesList) {
+                    if (aiNotes.length === 0) {
+                        notesList.innerHTML = '<div class="text-xs text-zinc-500 py-4 text-center">No saved memory notes yet.</div>';
+                    } else {
+                        notesList.innerHTML = aiNotes.map(function (n) {
+                            return `
+                                <div class="bg-zinc-950/80 border border-zinc-800/80 rounded-xl p-3 flex items-start justify-between gap-2">
+                                    <div class="space-y-0.5 min-w-0">
+                                        <p class="text-xs text-zinc-200 break-words">${escapeHtml(n.text)}</p>
+                                        <span class="text-[10px] text-zinc-500">${escapeHtml(n.time || '')}</span>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onclick="JeminApp.deleteAiMemoryNote('${escapeHtml(n.id)}')"
+                                        class="text-[11px] text-rose-400 hover:text-rose-300 shrink-0"
+                                    >
+                                        Remove
+                                    </button>
+                                </div>
+                            `;
+                        }).join('');
+                    }
+                }
+            }
+
+            function renderGameLinks() {
+                const listEl = document.getElementById('game-links-list');
+                const badgeEl = document.getElementById('games-total-badge');
+                const stageLabel = document.getElementById('stage-status-label');
+                const frame = document.getElementById('portal-stage-frame');
+
+                if (badgeEl) {
+                    badgeEl.textContent = `${gameLinks.length} saved`;
+                }
+
+                if (listEl) {
+                    if (gameLinks.length === 0) {
+                        listEl.innerHTML = '<div class="col-span-full text-xs text-zinc-500 py-6 text-center">No custom links saved yet. Add one above!</div>';
+                    } else {
+                        listEl.innerHTML = gameLinks.map(function (g) {
+                            const pinLabel = g.pinned ? 'Pinned' : 'Pin';
+                            const pinStyle = g.pinned
+                                ? 'bg-amber-400/20 text-amber-300 border-amber-400/35'
+                                : 'bg-zinc-800 text-zinc-300 border-zinc-700';
+                            return `
+                                <div class="bg-zinc-950/80 border border-zinc-800/90 rounded-xl p-3.5 flex flex-col justify-between gap-3">
+                                    <div class="space-y-1 min-w-0">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <button
+                                                type="button"
+                                                onclick="JeminApp.launchGameLink('${escapeHtml(g.id)}')"
+                                                class="text-sm font-bold text-white hover:text-amber-300 truncate text-left transition"
+                                            >
+                                                ${escapeHtml(g.title)}
+                                            </button>
+                                            <span class="text-[11px] text-zinc-400 shrink-0">${Number(g.launches) || 0} opens</span>
+                                        </div>
+                                        <p class="text-[11px] text-zinc-400 truncate">${escapeHtml(g.url)}</p>
+                                    </div>
+                                    <div class="flex items-center justify-between gap-2">
+                                        <button
+                                            type="button"
+                                            onclick="JeminApp.launchGameLink('${escapeHtml(g.id)}')"
+                                            class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-semibold transition"
+                                        >
+                                            Open New Tab
+                                        </button>
+                                        <div class="flex items-center gap-1.5">
+                                            <button
+                                                type="button"
+                                                onclick="JeminApp.togglePinLink('${escapeHtml(g.id)}')"
+                                                class="px-2.5 py-1.5 rounded-lg border text-xs transition ${pinStyle}"
+                                            >
+                                                ${pinLabel}
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onclick="JeminApp.deleteGameLink('${escapeHtml(g.id)}')"
+                                                class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-rose-200 text-xs transition"
+                                            >
+                                                Delete
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('');
+                    }
+                }
+
+                if (stageLabel) {
+                    if (appState.stageUrl) {
+                        stageLabel.textContent = `Stage target: ${appState.stageTitle || appState.stageUrl} (${appState.stageUrl})`;
+                    } else {
+                        stageLabel.textContent = 'Stage ready — no link loaded yet.';
+                    }
+                }
+
+                if (frame) {
+                    const targetSrc = appState.stageUrl || 'about:blank';
+                    if (frame.getAttribute('src') !== targetSrc) {
+                        frame.src = targetSrc;
+                    }
+                }
+            }
+
+            function renderModerationConsole() {
+                const ownerActive = isOwner();
+                const modAllowed = canModerate();
+                const banAllowed = canBan();
+                const badge = document.getElementById('mod-permission-badge');
+                const lockedNotice = document.getElementById('owner-locked-notice');
+                const consoleAuthBtn = document.getElementById('owner-console-auth-btn');
+                const drawerBody = document.getElementById('owner-drawer-body');
+                const drawerBtn = document.getElementById('owner-drawer-toggle-btn');
+
+                if (badge) {
+                    if (ownerActive) {
+                        badge.textContent = 'Exclusive Owner Authority Active';
+                        badge.className = 'text-xs font-semibold text-amber-300';
+                    } else {
+                        badge.textContent = `Standard Member (${appState.activeAccount}) — Owner Sign In Required`;
+                        badge.className = 'text-xs text-zinc-400';
+                    }
+                }
+
+                if (consoleAuthBtn) {
+                    consoleAuthBtn.textContent = ownerActive ? 'Sign Out Owner' : 'Owner Sign In';
+                }
+
+                if (lockedNotice) {
+                    lockedNotice.classList.toggle('hidden', ownerActive);
+                }
+
+                if (drawerBody) {
+                    drawerBody.classList.toggle('hidden', !ownerActive || Boolean(appState.ownerDrawerCollapsed));
+                }
+                if (drawerBtn) {
+                    drawerBtn.classList.toggle('hidden', !ownerActive);
+                    drawerBtn.textContent = appState.ownerDrawerCollapsed ? 'Expand Console' : 'Collapse Console';
+                }
+
+                const titleSelect = document.getElementById('preset-title-select');
+                const customTitleInput = document.getElementById('custom-title-input');
+                const allTitles = Array.from(new Set(PRESET_TITLES.concat(appState.customTitles || [])));
+                if (titleSelect) {
+                    titleSelect.innerHTML = allTitles.map(function (t) {
+                        const selected = t === appState.equippedTitle ? 'selected' : '';
+                        return `<option value="${escapeHtml(t)}" ${selected}>${escapeHtml(t)}</option>`;
+                    }).join('');
+                    titleSelect.disabled = !ownerActive;
+                }
+                if (customTitleInput) customTitleInput.disabled = !ownerActive;
+
+                const roleTargetInput = document.getElementById('role-target-input');
+                const roleSelectInput = document.getElementById('role-select-input');
+                if (roleTargetInput) roleTargetInput.disabled = !ownerActive;
+                if (roleSelectInput) roleSelectInput.disabled = !ownerActive;
+
+                const banTargetInput = document.getElementById('ban-target-input');
+                const banReasonInput = document.getElementById('ban-reason-input');
+                const filterSelect = document.getElementById('chat-filter-select');
+                if (banTargetInput) banTargetInput.disabled = !banAllowed;
+                if (banReasonInput) banReasonInput.disabled = !banAllowed;
+                if (filterSelect) {
+                    filterSelect.value = appState.filterMode || 'censor';
+                    filterSelect.disabled = !modAllowed;
+                }
+
+                const rolesList = document.getElementById('assigned-roles-list');
+                if (rolesList) {
+                    const entries = Object.keys(appState.userRoles || {});
+                    if (entries.length === 0) {
+                        rolesList.innerHTML = '<span class="text-[11px] text-zinc-500">No custom role overrides yet.</span>';
+                    } else {
+                        rolesList.innerHTML = entries.map(function (u) {
+                            const r = appState.userRoles[u];
+                            const rmBtn = ownerActive
+                                ? `<button type="button" onclick="JeminApp.removeRole('${escapeHtml(u)}')" class="ml-1 text-rose-300 hover:text-rose-200">×</button>`
+                                : '';
+                            return `<span class="px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/30 text-[11px] text-sky-200">${escapeHtml(u)}: ${escapeHtml(r)}${rmBtn}</span>`;
+                        }).join('');
+                    }
+                }
+
+                const bannedList = document.getElementById('banned-users-list');
+                if (bannedList) {
+                    const bKeys = Object.keys(appState.bannedUsers || {});
+                    if (bKeys.length === 0) {
+                        bannedList.innerHTML = '<span class="text-[11px] text-zinc-500">No banned users.</span>';
+                    } else {
+                        bannedList.innerHTML = bKeys.map(function (k) {
+                            const item = appState.bannedUsers[k];
+                            const unbanBtn = banAllowed
+                                ? `<button type="button" onclick="JeminApp.unbanUser('${escapeHtml(k)}')" class="ml-1.5 underline text-rose-200 hover:text-white">Unban</button>`
+                                : '';
+                            return `<span class="px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-400/30 text-[11px] text-rose-200">${escapeHtml(item.username)}${unbanBtn}</span>`;
+                        }).join('');
+                    }
+                }
+
+                const logList = document.getElementById('mod-log-list');
+                if (logList) {
+                    const logs = Array.isArray(appState.modLogs) ? appState.modLogs : [];
+                    if (logs.length === 0) {
+                        logList.innerHTML = '<div class="text-zinc-500 py-3 text-center">No moderation actions recorded yet.</div>';
+                    } else {
+                        logList.innerHTML = logs.map(function (l) {
+                            return `
+                                <div class="bg-zinc-900/80 border border-zinc-800/70 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2">
+                                    <span class="text-zinc-200 truncate">${escapeHtml(l.text)}</span>
+                                    <span class="text-[10px] text-zinc-500 shrink-0">${escapeHtml(l.time || '')}</span>
+                                </div>
+                            `;
+                        }).join('');
+                    }
+                }
+
+                renderMemoryInspector();
+            }
+
+            function renderMemoryInspector() {
+                const sizeLabel = document.getElementById('memory-size-label');
+                const grid = document.getElementById('memory-breakdown-grid');
+                let totalBytes = 0;
+
+                Object.keys(STORAGE_KEYS).forEach(function (k) {
+                    try {
+                        const raw = localStorage.getItem(STORAGE_KEYS[k]) || '';
+                        totalBytes += raw.length * 2;
+                    } catch (_) {}
+                });
+
+                if (sizeLabel) {
+                    sizeLabel.textContent = `${(totalBytes / 1024).toFixed(1)} KB`;
+                }
+
+                if (grid) {
+                    const stats = [
+                        { label: 'Chat Msgs', val: messages.length },
+                        { label: 'AI Notes', val: aiNotes.length },
+                        { label: 'Game Links', val: gameLinks.length },
+                        { label: 'Banned', val: Object.keys(appState.bannedUsers || {}).length }
+                    ];
+                    grid.innerHTML = stats.map(function (s) {
+                        return `
+                            <div class="bg-zinc-900/90 border border-zinc-800/80 rounded-lg px-2.5 py-2">
+                                <div class="text-[10px] text-zinc-400">${escapeHtml(s.label)}</div>
+                                <div class="text-sm font-bold text-white">${escapeHtml(String(s.val))}</div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+
+            function renderHome() {
+                const linkCountEl = document.getElementById('home-link-count');
+                const aiMemCountEl = document.getElementById('home-ai-memory-count');
+                const quickLinksEl = document.getElementById('home-quick-links');
+
+                if (linkCountEl) {
+                    linkCountEl.textContent = `${gameLinks.length} ${gameLinks.length === 1 ? 'link' : 'links'}`;
+                }
+                if (aiMemCountEl) {
+                    aiMemCountEl.textContent = `${aiNotes.length} ${aiNotes.length === 1 ? 'memory' : 'memories'}`;
+                }
+
+                if (quickLinksEl) {
+                    if (gameLinks.length === 0) {
+                        quickLinksEl.innerHTML = '<div class="col-span-full text-xs text-zinc-500 py-3">No game links saved yet. Add links in the Game Links tab.</div>';
+                    } else {
+                        const sorted = gameLinks.slice().sort(function (a, b) {
+                            return (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0);
+                        }).slice(0, 4);
+
+                        quickLinksEl.innerHTML = sorted.map(function (g) {
+                            return `
+                                <button
+                                    type="button"
+                                    onclick="JeminApp.launchGameLink('${escapeHtml(g.id)}')"
+                                    class="text-left bg-zinc-950/80 hover:bg-zinc-900 border border-zinc-800/90 rounded-xl p-3 flex items-center justify-between gap-2 transition"
+                                >
+                                    <div class="min-w-0">
+                                        <div class="text-xs font-bold text-white truncate">${escapeHtml(g.title)}</div>
+                                        <div class="text-[11px] text-zinc-400 truncate">${escapeHtml(g.url)}</div>
+                                    </div>
+                                    <span class="text-[11px] font-semibold text-amber-300 shrink-0">Open →</span>
+                                </button>
+                            `;
+                        }).join('');
+                    }
+                }
+            }
+
+            function renderAll() {
+                renderHeader();
+                renderTabs();
+                renderHome();
+                renderChat();
+                renderAi();
+                renderGameLinks();
+                renderModerationConsole();
+            }
+
+            function init() {
+                loadAllMemory();
+                renderAll();
+            }
+
+            window.JeminApp = {
+                init: init,
+                switchTab: switchTab,
+                submitChatFrom: submitChatFrom,
+                deleteMessage: deleteMessage,
+                clearChatMessages: clearChatMessages,
+                sendAiMessage: sendAiMessage,
+                addAiMemoryNote: addAiMemoryNote,
+                deleteAiMemoryNote: deleteAiMemoryNote,
+                clearAiHistory: clearAiHistory,
+                addGameLink: addGameLink,
+                launchGameLink: launchGameLink,
+                openLastLaunchedLink: openLastLaunchedLink,
+                togglePinLink: togglePinLink,
+                deleteGameLink: deleteGameLink,
+                reloadStage: reloadStage,
+                clearStage: clearStage,
+                toggleOwnerDrawer: toggleOwnerDrawer,
+                equipPresetTitle: equipPresetTitle,
+                addCustomTitle: addCustomTitle,
+                assignRole: assignRole,
+                removeRole: removeRole,
+                banUser: banUser,
+                unbanUser: unbanUser,
+                setFilterMode: setFilterMode,
+                clearModLogs: clearModLogs,
+                toggleMute: toggleMute,
+                toggleCloak: toggleCloak,
+                signOut: signOut,
+                toggleAuthSession: toggleAuthSession,
+                openLoginModal: openLoginModal,
+                closeLoginModalKeepCurrent: closeLoginModalKeepCurrent,
+                continueAsStandardMember: continueAsStandardMember,
+                handleLoginSubmit: handleLoginSubmit,
+                onSearchQueryChanged: onSearchQueryChanged,
+                executeSearch: executeSearch,
+                clearSearch: clearSearch,
+                forceSaveAllMemory: forceSaveAllMemory,
+                exportMemoryBackup: exportMemoryBackup,
+                resetPortalMemoryKeepOwner: resetPortalMemoryKeepOwner
+            };
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else {
+                init();
+            }
+        })();
+    </script>
+</body>
+</html>
